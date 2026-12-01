@@ -57,6 +57,14 @@
       const t = el('div', 'fm-texto'); t.appendChild(el('b', '', m.nombre));
       t.appendChild(el('span', err.length ? 'mal' : 'bien', `${total(m)} cartas · Amenaza ${amenaza(m)} · ${err.length ? 'incompleto' : 'listo para jugar'}`));
       f.appendChild(t);
+      const borrar = boton('🗑', 'sec borrar-mazo', (e) => {
+        e.stopPropagation();
+        if (borrar.dataset.seguro) { U.borrarMazo(m.id); vistaLista(); return; }
+        borrar.dataset.seguro = '1'; borrar.textContent = '¿Borrar?'; borrar.classList.add('peligro');
+        setTimeout(() => { if (borrar.isConnected) { delete borrar.dataset.seguro; borrar.textContent = '🗑'; borrar.classList.remove('peligro'); } }, 3000);
+      });
+      borrar.setAttribute('aria-label', 'Borrar el mazo ' + m.nombre);
+      f.appendChild(borrar);
       f.onclick = () => abrir(m);
       v.appendChild(f);
     }
@@ -77,6 +85,7 @@
     for (const [n, t] of [[50, '50 (reglamento)'], [30, '30 (como los iniciales)']]) { const o = el('option', '', t); o.value = n; s.appendChild(o); }
     s.value = String(U.minimo); s.onchange = () => { U.ponerMinimo(+s.value); vistaLista(); };
     min.appendChild(s); v.appendChild(min);
+    const mapa = el('div', 'nuevos'); mapa.appendChild(boton('🗺 Mapa de misiones', 'sec', () => window.MapaLOTR.abrir({ logros: U.logros() }))); v.appendChild(mapa);
     const p = U.progreso();
     if (Object.keys(p).length) {
       v.appendChild(el('h2', '', 'Mi progreso'));

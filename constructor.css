@@ -50,3 +50,5 @@ select, input { font: 16px 'Palatino Linotype', Palatino, Georgia, serif; backgr
   #vista { max-width: 1500px; }
   .rejilla { grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 18px 14px; }
 }
+.fila-mazo .fm-texto { flex: 1; }
+.borrar-mazo { flex: none; min-width: 44px; }

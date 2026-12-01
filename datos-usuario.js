@@ -17,13 +17,22 @@
     return s + '@usuarios.dioc.juego';
   }
 
-  const vacio = () => ({ v: 1, mazos: {}, partidas: [], ajustes: { minimo: 50, t: 0 } });
+  const vacio = () => ({ v: 1, mazos: {}, partidas: [], ajustes: { minimo: 50, t: 0 }, logros: {} });
+  // clave de logro: modo y efecto sombra ("normal-si" = Normal con efecto sombra); sin datos = "?"
+  const claveLogro = (p) => (p.modo ? `${p.modo}-${p.sombras === 'no' ? 'no' : 'si'}` : '?');
+  // une dos registros de logro: la primera fecha y la mejor puntuación (menos es mejor)
+  const unirLogro = (x, y) => (!x ? y : !y ? x : { d: Math.min(x.d || Infinity, y.d || Infinity), mejor: x.mejor == null ? y.mejor : y.mejor == null ? x.mejor : Math.min(x.mejor, y.mejor) });
+  function sumarLogros(r, o) {
+    for (const [e, ks] of Object.entries(o || {})) { const z = r[e] || (r[e] = {}); for (const [k, v] of Object.entries(ks || {})) z[k] = unirLogro(z[k], v); }
+    return r;
+  }
   function normalizar(d) {
     const r = vacio();
     if (!d || typeof d !== 'object') return r;
     if (d.mazos) r.mazos = Object.assign({}, d.mazos);
     if (Array.isArray(d.partidas)) r.partidas = d.partidas.slice();
     if (d.ajustes) r.ajustes = Object.assign(r.ajustes, d.ajustes);
+    if (d.logros) sumarLogros(r.logros, d.logros);
     return r;
   }
   // Une dos historiales: por mazo gana el cambio más reciente (los borrados son marcas); las partidas se suman por id.
@@ -37,6 +46,7 @@
     const vistas = new Set();
     r.partidas = [...a.partidas, ...b.partidas].filter((p) => !vistas.has(p.id) && vistas.add(p.id)).sort((p, q) => q.d - p.d).slice(0, MAX_HIST);
     r.ajustes = (a.ajustes.t || 0) >= (b.ajustes.t || 0) ? a.ajustes : b.ajustes;
+    sumarLogros(sumarLogros(r.logros, a.logros), b.logros);
     return r;
   }
   const idNuevo = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -194,8 +204,17 @@
       borrarMazo(id) { const d = datos(); d.mazos[id] = { id, borrado: true, t: ahora() }; guardar(d); programar(); avisar(); },
       get minimo() { return datos().ajustes.minimo; },
       ponerMinimo(n) { const d = datos(); d.ajustes = { minimo: n, t: ahora() }; guardar(d); programar(); avisar(); },
-      registrarPartida(p) { const d = datos(); d.partidas.unshift(Object.assign({ id: idNuevo(), d: ahora() }, p)); d.partidas = d.partidas.slice(0, MAX_HIST); guardar(d); programar(); avisar(); },
+      registrarPartida(p) {
+        const d = datos(), reg = Object.assign({ id: idNuevo(), d: ahora() }, p);
+        if (p.victoria && p.escenario) sumarLogros(d.logros, { [p.escenario]: { [claveLogro(p)]: { d: reg.d, mejor: p.puntuacion == null ? null : p.puntuacion } } });
+        d.partidas.unshift(reg); d.partidas = d.partidas.slice(0, MAX_HIST); guardar(d); programar(); avisar(); },
       partidas() { return datos().partidas; },
+      // misiones ganadas: {escenario: {"normal-si": {d, mejor}, ...}} (también las del historial anterior a los logros)
+      logros() {
+        const r = sumarLogros({}, datos().logros);
+        for (const p of datos().partidas) if (p.victoria) sumarLogros(r, { [p.escenario]: { [claveLogro(p)]: { d: p.d, mejor: p.puntuacion == null ? null : p.puntuacion } } });
+        return r;
+      },
       // resumen por escenario
       progreso() {
         const r = {};

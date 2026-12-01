@@ -1,0 +1,72 @@
+/* Mapa de misiones */
+#mapa { position: fixed; inset: 0; z-index: 500; display: flex; flex-direction: column; background: #15120c; color: #efe4c8;
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; user-select: none; }
+#mapa .mp-cab { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #221b10; border-bottom: 1px solid #6f5a2e; }
+#mapa .mp-cab h2 { flex: 1; min-width: 0; margin: 0; font-size: 22px; font-weight: normal; color: #f1d690; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mapa .mp-zoom { display: flex; gap: 6px; }
+#mapa .mp-b { font: inherit; font-size: 16px; min-width: 40px; min-height: 38px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  background: linear-gradient(#4b3f2b, #2f271a); color: #efe4c8; border: 1px solid #6f5a2e; }
+#mapa .mp-b:hover { filter: brightness(1.15); }
+#mapa .mp-b:focus-visible, #mapa .mp-exp:focus-visible { outline: 2px solid #f1d690; outline-offset: 2px; }
+#mapa .mp-cuerpo { flex: 1; min-height: 0; display: flex; }
+#mapa .mp-marco { flex: 1; min-width: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; background: #7d9895; }
+#mapa .mp-marco:active { cursor: grabbing; }
+#mapa .mp-svg { width: 100%; height: 100%; display: block; }
+#mapa .mp-panel { width: 340px; flex: none; overflow-y: auto; padding: 12px 14px 20px; background: #1c170f; border-left: 1px solid #6f5a2e; }
+#mapa .mp-panel h3 { margin: 4px 0 6px; font-size: 21px; font-weight: normal; color: #f1d690; }
+#mapa .mp-nota { margin: 4px 0 10px; font-size: 14px; color: #cbbd99; }
+#mapa .mp-lista { display: flex; flex-direction: column; gap: 5px; }
+#mapa .mp-exp { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; text-align: left; font: inherit; padding: 7px 10px 7px 12px; cursor: pointer;
+  background: #2a2216; color: #efe4c8; border: 1px solid #4a3d22; border-left: 5px solid var(--c); border-radius: 6px; }
+#mapa .mp-exp:hover { background: #352b1b; }
+#mapa .mp-exp.on { background: #4a3c22; border-color: #d9b45a; border-left-color: var(--c); }
+#mapa .mp-exp.bloq { opacity: .72; }
+#mapa .mp-exp-n { font-size: 15px; } #mapa .mp-exp-d { grid-column: 1; font-size: 12px; color: #b8a982; }
+#mapa .mp-exp-r { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 14px; color: #f1d690; white-space: nowrap; }
+#mapa .mp-leyenda { margin-top: 16px; padding-top: 10px; border-top: 1px solid #4a3d22; font-size: 13px; color: #cbbd99; display: grid; gap: 5px; }
+#mapa .mp-leyenda b { display: inline-block; min-width: 34px; font-weight: normal; }
+#mapa .mp-leyenda .st { color: #f5c842; } #mapa .mp-leyenda .fa { color: #9fe0a6; }
+#mapa .mp-leyenda .nu { color: #2a2216; background: #efe4c8; border-radius: 50%; min-width: 20px; height: 20px; text-align: center; margin-right: 14px; }
+#mapa .mp-volver { margin-bottom: 6px; }
+#mapa .mp-sub { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: #cbbd99; font-size: 14px; }
+#mapa .mp-sub i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+#mapa .mp-difgrande { font-size: 16px; margin-bottom: 12px; color: #cbbd99; }
+#mapa .mp-difgrande b { font-size: 30px; color: #f1d690; font-weight: normal; margin: 0 2px 0 6px; } #mapa .mp-difgrande span { font-size: 14px; }
+#mapa .mp-logro { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #33291a; font-size: 14px; color: #9a8d6e; }
+#mapa .mp-logro.si { color: #efe4c8; } #mapa .mp-logro.si span:last-child { color: #9fe0a6; }
+#mapa .mp-jugar { width: 100%; margin-top: 16px; font-size: 18px; color: #1c1812; background: linear-gradient(#f1d690, #c99c3c); border-color: #f1d690; }
+
+/* dibujo */
+.mp-svg .mp-rot { font-family: 'Palatino Linotype', Georgia, serif; fill: #4c3b24; font-style: italic; opacity: .8; }
+.mp-svg .mp-rot.region { font-style: normal; letter-spacing: 6px; opacity: .45; }
+.mp-svg .mp-camino-fondo { fill: none; stroke: #2b2014; stroke-width: 6; opacity: .25; stroke-linecap: round; }
+.mp-svg .mp-camino { fill: none; stroke-width: 3; stroke-dasharray: 8 6; stroke-linecap: round; opacity: .9; transition: opacity .2s; }
+.mp-svg .mp-camino.saga, .mp-svg .mp-camino-fondo.saga { stroke-width: 4.5; stroke-dasharray: none; }
+.mp-svg .mp-camino-fondo.saga { stroke-width: 8; }
+.mp-svg .mp-camino.apagado, .mp-svg .mp-camino-fondo.apagado { opacity: .12; }
+.mp-svg .mp-nodo { cursor: pointer; transition: opacity .2s; outline: none; }
+.mp-svg .mp-nodo.apagado { opacity: .25; }
+.mp-svg .mp-halo { opacity: 0; transition: opacity .2s; }
+.mp-svg .mp-nodo:hover .mp-halo, .mp-svg .mp-nodo:focus-visible .mp-halo, .mp-svg .mp-nodo.sel .mp-halo { opacity: .55; }
+.mp-svg .mp-disco { fill: #efe4c8; stroke-width: 3.5; filter: url(#mp-sombra); }
+.mp-svg .bloqueada .mp-disco { fill: #b9ab8a; }
+.mp-svg .jugable .mp-disco { fill: #fff6d8; stroke-width: 4.5; }
+.mp-svg .cumplida .mp-disco { fill: #c9efc4; }
+.mp-svg .mp-dif { font: bold 13px Georgia, serif; fill: #2a2216; pointer-events: none; }
+.mp-svg .bloqueada .mp-dif { fill: #5c5040; }
+.mp-svg .mp-estrella { fill: #6d5a3a; stroke: #2a2014; stroke-width: 1; opacity: .55; }
+.mp-svg .mp-estrella.on { fill: #f5c842; stroke: #6b4a10; opacity: 1; filter: url(#mp-sombra); }
+.mp-svg .mp-facil { fill: #3e8a4c; stroke: #1c3d22; stroke-width: 1; } .mp-svg .mp-facil-t { font: bold 9px Georgia, serif; fill: #eaffea; pointer-events: none; }
+.mp-svg .mp-candado { fill: #6d6252; stroke: #3a3228; stroke-width: 1.4; opacity: .85; }
+.mp-svg .mp-nombre { font: 12px 'Palatino Linotype', Georgia, serif; fill: #2a2014; stroke: #efe4c8; stroke-width: 3.5px; paint-order: stroke; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.mp-svg.cerca .mp-nombre, .mp-svg .jugable .mp-nombre, .mp-svg .foco .mp-nombre, .mp-svg .mp-nodo:hover .mp-nombre, .mp-svg .mp-nodo.sel .mp-nombre { opacity: 1; }
+.mp-svg .jugable .mp-nombre { font-weight: bold; }
+.mp-svg.con-foco .mp-nodo.apagado .mp-nombre { opacity: 0; }
+
+/* celular: el panel va debajo */
+@media (max-width: 760px) {
+  #mapa .mp-cab h2 { font-size: 18px; }
+  #mapa .mp-cuerpo { flex-direction: column; }
+  #mapa .mp-panel { width: auto; height: 42%; border-left: 0; border-top: 1px solid #6f5a2e; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  #mapa .mp-zoom .mp-b:last-child { display: none; }
+}
