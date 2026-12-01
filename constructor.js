@@ -163,8 +163,10 @@
       ctl.innerHTML = '';
       if (x.tipo === 'heroe') {
         const puesto = mazo.heroes.includes(x.id);
-        const b = boton(puesto ? '✓ Elegido' : 'Elegir', puesto ? 'on ancho' : 'sec ancho', () => { cambiar(x.id, puesto ? -1 : 1); pintar(); pintarPie(); });
-        b.disabled = !puesto && mazo.heroes.length >= 3;
+        const lleno = !puesto && mazo.heroes.length >= 3;
+        // al elegir o quitar un Héroe se repintan todas las celdas: cambia cuáles se pueden elegir
+        const b = boton(puesto ? '✓ Elegido' : lleno ? 'Ya tienes 3' : 'Elegir', puesto ? 'on ancho' : 'sec ancho', () => { cambiar(x.id, puesto ? -1 : 1); for (const o of d.parentNode.children) if (o.pintar) o.pintar(); pintarPie(); });
+        b.disabled = lleno;
         d.classList.toggle('puesta', puesto);
         ctl.appendChild(b);
       } else {
@@ -175,7 +177,7 @@
         d.classList.toggle('puesta', n > 0);
       }
     };
-    pintar(); d.appendChild(ctl);
+    d.pintar = pintar; pintar(); d.appendChild(ctl);
     return d;
   }
   function pintarMazo(c) {
