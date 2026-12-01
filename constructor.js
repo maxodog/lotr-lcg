@@ -85,7 +85,7 @@
     for (const [n, t] of [[50, '50 (reglamento)'], [30, '30 (como los iniciales)']]) { const o = el('option', '', t); o.value = n; s.appendChild(o); }
     s.value = String(U.minimo); s.onchange = () => { U.ponerMinimo(+s.value); vistaLista(); };
     min.appendChild(s); v.appendChild(min);
-    const mapa = el('div', 'nuevos'); mapa.appendChild(boton('🗺 Mapa de misiones', 'sec', () => window.MapaLOTR.abrir({ logros: U.logros() }))); v.appendChild(mapa);
+    const mapa = el('div', 'nuevos'); mapa.appendChild(boton('🗺 Mapa de misiones', 'sec', () => window.MapaLOTR.abrir({ logros: U.logros(), raiz: RAIZ, titulo: 'Mapa de misiones' }))); v.appendChild(mapa);
     const p = U.progreso();
     if (Object.keys(p).length) {
       v.appendChild(el('h2', '', 'Mi progreso'));

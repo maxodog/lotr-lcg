@@ -18,8 +18,8 @@
   }
 
   const vacio = () => ({ v: 1, mazos: {}, partidas: [], ajustes: { minimo: 50, t: 0 }, logros: {} });
-  // clave de logro: modo y efecto sombra ("normal-si" = Normal con efecto sombra); sin datos = "?"
-  const claveLogro = (p) => (p.modo ? `${p.modo}-${p.sombras === 'no' ? 'no' : 'si'}` : '?');
+  // clave de logro: modo y efecto sombra ("normal-si" = Normal con efecto sombra; "-2j" = dos jugadores en línea); sin datos = "?"
+  const claveLogro = (p) => (p.modo ? `${p.modo}-${p.sombras === 'no' ? 'no' : 'si'}${p.jugadores === 'online' ? '-2j' : ''}` : '?');
   // une dos registros de logro: la primera fecha y la mejor puntuación (menos es mejor)
   const unirLogro = (x, y) => (!x ? y : !y ? x : { d: Math.min(x.d || Infinity, y.d || Infinity), mejor: x.mejor == null ? y.mejor : y.mejor == null ? x.mejor : Math.min(x.mejor, y.mejor) });
   function sumarLogros(r, o) {
