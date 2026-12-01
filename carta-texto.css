@@ -1,0 +1,35 @@
+/* Superposición del texto de las cartas (ver carta-texto.js) */
+.carta-img { position: relative; container-type: inline-size; display: block; width: 100%; line-height: 0; }
+.carta-img > img { width: 100%; height: auto; display: block; border-radius: 4.5cqw; }
+.carta-img.apaisada > img { border-radius: 3cqw; }
+.ct-zona { position: absolute; box-sizing: border-box; line-height: 1.15; overflow: hidden; color: #1d1a16; font-family: 'Times New Roman', Georgia, serif; }
+
+.ct-nombre, .ct-tipo {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: linear-gradient(#f3e7c9, #dccaa0); border-radius: 1cqw;
+  font-family: 'Cinzel', 'Trajan Pro', Georgia, serif; font-variant: small-caps; font-weight: 700; letter-spacing: .02em;
+  font-size: 4.6cqw; white-space: nowrap;
+}
+.apaisada .ct-nombre { font-size: 4cqw; background: linear-gradient(#e9e6df, #c9c5bb); }
+.ct-tipo { font-size: 3.6cqw; background: #ece6d8; border-radius: 3cqw; }
+.ct-unica { font-size: .8em; }
+.ct-vertical { display: flex; align-items: center; justify-content: center; background: linear-gradient(90deg, #dccaa0, #f3e7c9); border-radius: 1cqw; }
+.ct-vertical span { transform: rotate(-90deg); white-space: nowrap; font-family: 'Cinzel', Georgia, serif; font-variant: small-caps; font-weight: 700; font-size: 4.4cqw; }
+
+.ct-caja {
+  background: var(--ct-fondo, #efe6d2); border-radius: 1.5cqw; padding: 2.2cqw 3cqw;
+  display: flex; flex-direction: column; justify-content: flex-start; text-align: center; font-size: 4.3cqw;
+  box-shadow: inset 0 0 2cqw rgba(120, 90, 50, .25);
+}
+.apaisada .ct-caja { text-align: left; padding: 1.4cqw 2.4cqw; font-size: 2.2cqw; }
+.ct-caja p { margin: 0 0 .35em; }
+.ct-rasgos { font-weight: 700; font-style: italic; font-size: 1.08em; }
+.ct-victoria { text-align: right; font-weight: 700; margin-top: auto !important; }
+.ct-sep { height: .9em; margin: .2em 8%; background: linear-gradient(transparent 45%, #3a332a 45%, #3a332a 55%, transparent 55%); flex: none; }
+.ct-sombra { font-style: italic; }
+.ct-ico { height: 1em; width: auto; vertical-align: -0.15em; }
+.ct-esf { font-weight: 700; }
+.ct-liderazgo { color: #8a3d8f; } .ct-saber { color: #3f7d32; } .ct-espiritu { color: #2e86b5; } .ct-tactica { color: #b23a2a; }
+/* Héroe: deja ver el icono de esfera de la esquina inferior izquierda */
+.ct-recorte-esfera { clip-path: polygon(0 0, 100% 0, 100% 100%, 13% 100%, 13% 76%, 0 76%); padding-left: 3cqw; }
+.ct-recorte-esfera::after { content: ''; float: left; }

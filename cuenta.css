@@ -1,0 +1,12 @@
+/* Ventana de cuenta (cuenta-ui.js) */
+#cu { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.7); display: grid; place-items: center; padding: 16px; }
+.cu-caja { width: min(440px, 100%); max-height: 100%; overflow-y: auto; background: linear-gradient(#3a2f1d, #1f180f); border: 1px solid #d9b45a; border-radius: 10px; padding: 20px; color: #efe4c8; font-family: 'Palatino Linotype', Palatino, Georgia, serif; }
+.cu-caja h3 { margin: 0 0 8px; font-weight: normal; font-size: 24px; color: #f1d690; }
+.cu-nota { margin: 8px 0; font-size: 15px; color: #b9a98a; line-height: 1.35; }
+.cu-caja input { display: block; width: 100%; margin: 8px 0; padding: 10px 12px; font: 18px inherit; background: #f6ecd2; color: #1c1812; border: 1px solid #6f5a2e; border-radius: 6px; box-sizing: border-box; }
+.cu-fila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cu-btn { font: 16px 'Palatino Linotype', Palatino, Georgia, serif; padding: 9px 16px; border-radius: 6px; cursor: pointer; background: linear-gradient(#f3dd9c, #c99c3f); color: #1c1812; border: 1px solid #7a5c22; }
+.cu-btn.sec { background: linear-gradient(#4b3f2b, #2f271a); color: #efe4c8; border-color: #6f5a2e; }
+.cu-btn:disabled { opacity: .5; }
+.cu-error { color: #ff9b86; min-height: 20px; font-size: 15px; }
+.cu-ok { color: #8fe0a0; font-size: 16px; margin: 8px 0; }
