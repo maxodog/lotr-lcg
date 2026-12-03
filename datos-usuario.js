@@ -107,7 +107,7 @@
     const todos = () => leer(K_USUARIOS, {});
     let actual = leer(K_ACTUAL, null);
     if (actual && !todos()[actual]) actual = null;
-    const elegir = (k) => { actual = k; if (k) escribir(K_ACTUAL, k); else try { almacen.removeItem(K_ACTUAL); } catch (e) { /* */ } avisar(); };
+    const elegir = (k) => { actual = k; if (k) escribir(K_ACTUAL, k); else try { almacen.removeItem(K_ACTUAL); } catch (e) { /* */ } sembrar(); avisar(); };
     const sal = () => Array.from({ length: 12 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
     async function huella(pw, s) {
       const datos = new TextEncoder().encode(s + '|' + pw);
@@ -123,6 +123,13 @@
 
     // ---------------------------------------------------------- datos del usuario actual (o del invitado)
     function datos() { return normalizar(actual ? (todos()[actual] || {}).datos : leer(K_INVITADO, null)); }
+    // El mazo Back to Basics se crea una sola vez en la cuenta de Max (si lo borra, queda la marca y no vuelve).
+    function sembrar() {
+      if (actual !== 'max') return; const d = datos(); if (d.mazos['back-to-basics']) return;
+      d.mazos['back-to-basics'] = { id: 'back-to-basics', nombre: 'Back to Basics', heroes: ['002', '007', '012'], t: 0,   // t 0: si existe una marca de borrado en la nube, gana la marca
+        cartas: { '013': 3, '014': 2, '016': 3, '031': 1, '045': 2, '059': 2, '060': 1, '061': 2, '062': 2, '073': 3, '026': 2, '057': 1, '069': 2, '022': 1, '023': 2, '046': 2, '048': 2, '049': 2, '050': 2, '051': 3, '053': 1, '063': 3 } };
+      guardar(d); programar();
+    }
     function guardar(d) {
       if (actual) { const o = todos(); if (!o[actual]) return; o[actual].datos = d; if (o[actual].nube) o[actual].pendiente = true; escribir(K_USUARIOS, o); }
       else escribir(K_INVITADO, d);
@@ -157,6 +164,7 @@
     let espera = null;
     function programar() { if (!actual) return; clearTimeout(espera); espera = setTimeout(sincronizar, env.retardo == null ? 1500 : env.retardo); }
 
+    sembrar();
     const api = {
       get actual() { return actual; },
       get nombre() { const u = actual && todos()[actual]; return u ? u.nombre : null; },

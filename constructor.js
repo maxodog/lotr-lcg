@@ -20,7 +20,7 @@
   const total = (m) => Object.values(m.cartas).reduce((a, b) => a + b, 0);
   const nombreHeroe = (h) => (DEF[h] ? DEF[h].nombre : h);
   const amenaza = (m) => m.heroes.reduce((s, h) => s + (DEF[h] ? DEF[h].amenaza : 0), 0);
-  const errores = (m) => M.validarMazo(CAT, { heroes: m.heroes, mazo: window.LOTRDatos.aLista(m.cartas) }, { minimo: U.minimo, coleccion: COLECCION });
+  const errores = (m) => M.validarMazo(CAT, { heroes: m.heroes, mazo: window.LOTRDatos.aLista(m.cartas) }, { coleccion: COLECCION });
   const esferasDe = (m) => new Set(m.heroes.map((h) => DEF[h] && DEF[h].esfera).filter(Boolean));
   const sinEsfera = (m) => { const e = esferasDe(m); return Object.keys(m.cartas).filter((id) => DEF[id].esfera !== 'neutral' && !e.has(DEF[id].esfera)); };
 
@@ -80,11 +80,12 @@
       }));
     }
     v.appendChild(ini);
-    const min = el('label', 'ajuste', 'Mínimo de cartas para jugar: ');
-    const s = el('select');
-    for (const [n, t] of [[50, '50 (reglamento)'], [30, '30 (como los iniciales)']]) { const o = el('option', '', t); o.value = n; s.appendChild(o); }
-    s.value = String(U.minimo); s.onchange = () => { U.ponerMinimo(+s.value); vistaLista(); };
-    min.appendChild(s); v.appendChild(min);
+    v.appendChild(el('h2', '', 'Mazos armados'));
+    const pre = el('div', 'nuevos');
+    for (const [k, d] of Object.entries(M.PREHECHOS || {})) {
+      pre.appendChild(boton(d.nombre, 'sec', () => abrir({ nombre: libre(d.nombre), heroes: d.heroes.slice(), cartas: Object.assign({}, d.cartas) }, true)));
+    }
+    v.appendChild(pre);
     const mapa = el('div', 'nuevos'); mapa.appendChild(boton('🗺 Mapa de misiones', 'sec', () => window.MapaLOTR.abrir({ logros: U.logros(), raiz: RAIZ, titulo: 'Mapa de misiones' }))); v.appendChild(mapa);
     const p = U.progreso();
     if (Object.keys(p).length) {
@@ -247,7 +248,7 @@
     const err = errores(mazo);
     p.appendChild(miniHeroes(mazo.heroes));
     const t = el('div', 'p-texto');
-    t.appendChild(el('b', err.length ? 'mal' : 'bien', `${total(mazo)} / ${U.minimo} cartas`));
+    t.appendChild(el('b', err.length ? 'mal' : 'bien', `${total(mazo)} cartas`));
     t.appendChild(el('span', '', `Amenaza ${amenaza(mazo)} · ${estadoTxt()}`));
     p.appendChild(t);
   }

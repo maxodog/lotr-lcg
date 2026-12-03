@@ -76,3 +76,6 @@
   #mapa .mp-panel { width: auto; height: 44%; border-left: 0; border-top: 1px solid #6f5a2e; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   #mapa .mp-todo { display: none; }
 }
+/* misión del juego que aún no se gana el derecho a jugar: candado dorado */
+.mp-svg .por-ganar .mp-disco { fill: #e9dcb8; stroke-dasharray: 4 3; }
+.mp-svg .por-ganar .mp-candado { fill: #b8913a; stroke: #5a4310; }

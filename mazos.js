@@ -11,8 +11,15 @@ const INICIALES = {
   saber: { nombre: 'Mazo de Saber', heroes: ['010', '011', '012'], cartas: rango(58, 72) },
 };
 
+// Mazos ya armados (los usan los bots en las pruebas y se ofrecen en el constructor).
+const PREHECHOS = {
+  btb: { nombre: 'Back to Basics', heroes: ['002', '007', '012'], cartas: { '013': 3, '014': 2, '016': 3, '031': 1, '045': 2, '059': 2, '060': 1, '061': 2, '062': 2, '073': 3,
+    '026': 2, '057': 1, '069': 2, '022': 1, '023': 2, '046': 2, '048': 2, '049': 2, '050': 2, '051': 3, '053': 1, '063': 3 } },
+};
+
 // Lista de cartas (con repeticiones) de un mazo inicial: todas las copias de su rango y 1 Gandalf.
 function mazoInicial(catalogo, clave) {
+  if (PREHECHOS[clave]) { const p = PREHECHOS[clave]; return { nombre: p.nombre, heroes: p.heroes.slice(), mazo: Object.entries(p.cartas).flatMap(([id, n]) => Array(n).fill(id)) }; }
   const d = INICIALES[clave];
   const porId = Object.fromEntries(catalogo.jugador.map((c) => [c.id, c]));
   const mazo = [];
@@ -21,14 +28,13 @@ function mazoInicial(catalogo, clave) {
   return { nombre: d.nombre, heroes: d.heroes.slice(), mazo };
 }
 
-// Reglas de construcción: 1 a 3 Héroes, mínimo 50 cartas, máximo 3 copias por nombre.
-// minimo: se puede bajar (los mazos iniciales tienen ~30 cartas).
-function validarMazo(catalogo, m, { minimo = 50, coleccion = null } = {}) {
+// Reglas de construcción: 1 a 3 Héroes, al menos 1 carta, máximo 3 copias por nombre (sin mínimo de 50).
+function validarMazo(catalogo, m, { minimo = 1, coleccion = null } = {}) {
   const errores = [];
   const porId = Object.fromEntries(catalogo.jugador.map((c) => [c.id, c]));
   if (!m.heroes || m.heroes.length < 1 || m.heroes.length > 3) errores.push('El mazo lleva de 1 a 3 Héroes.');
   for (const h of m.heroes || []) if (!porId[h] || porId[h].tipo !== 'heroe') errores.push(`${h} no es un Héroe.`);
-  if ((m.mazo || []).length < minimo) errores.push(`El mazo debe tener al menos ${minimo} cartas.`);
+  if ((m.mazo || []).length < minimo) errores.push(minimo === 1 ? 'El mazo debe tener al menos 1 carta.' : `El mazo debe tener al menos ${minimo} cartas.`);
   const porNombre = {};
   for (const id of m.mazo || []) {
     const c = porId[id];
@@ -44,7 +50,7 @@ function validarMazo(catalogo, m, { minimo = 50, coleccion = null } = {}) {
   return errores;
 }
 
-module.exports = { INICIALES, mazoInicial, validarMazo };
+module.exports = { INICIALES, PREHECHOS, mazoInicial, validarMazo };
 
 window.MOTOR = module.exports;
 })();

@@ -1,7 +1,7 @@
 // Mapa de misiones sobre el mapa de la Tierra Media (assets/ui/mapa-tierra-media.webp).
 // A la derecha se eligen expansiones y dificultades; solo se muestran esas misiones, unidas en el orden de la historia.
 // Las misiones cercanas se agrupan en un solo ícono con su número; al acercarse se separan.
-// Estrellas: ★ Normal sin efecto sombra · ★★ Normal con efecto sombra · ★★★ Dos jugadores con efecto sombra. «F»: ganada en Fácil.
+// Estrellas: ★ Normal sin efecto sombra · ★★ Normal con efecto sombra · ★★★ Dos jugadores con efecto sombra. 
 // Uso: MapaLOTR.abrir({ logros: U.logros(), raiz: '../', alJugar: (id) => ... (opcional), textoCerrar, alCerrar })
 window.MapaLOTR = (function () {
   'use strict';
@@ -34,13 +34,26 @@ window.MapaLOTR = (function () {
   const leerFiltro = () => { try { return JSON.parse(localStorage.getItem(K_FILTRO)); } catch (e) { return null; } };
   const guardarFiltro = (f) => { try { localStorage.setItem(K_FILTRO, JSON.stringify({ exps: [...f.exps], difs: [...f.difs] })); } catch (e) { /* sin almacenamiento */ } };
 
+  // Desbloqueo por dificultad: el nivel más bajo está abierto; cada nivel siguiente (de los que existen entre
+  // las misiones jugables) se abre al ganar una misión del nivel anterior en Normal con efecto sombra.
+  function niveles() { return [...new Set(window.MISIONES.expansiones.flatMap((e) => e.misiones.filter((m) => m.jugable).map((m) => m.dif)))].sort((a, b) => a - b); }
+  function bloqueo(id, logros) {
+    const todas = window.MISIONES.expansiones.flatMap((e) => e.misiones);
+    const m = todas.find((x) => x.id === id); if (!m || !m.jugable) return null;
+    const L = niveles(), k = L.indexOf(m.dif); if (k <= 0) return null;
+    const previo = L[k - 1];
+    const gano = todas.some((x) => x.jugable && x.dif === previo && logros[x.id] && (logros[x.id]['normal-si'] || logros[x.id]['normal-si-2j']));
+    return gano ? null : `Gana una misión de dificultad ${previo} en Normal con efecto sombra para desbloquearla.`;
+  }
+
   function abrir(op = {}) {
     cerrar();
     const DATOS = window.MISIONES, logros = op.logros || {}, RAIZ = op.raiz || '';
     const misiones = [];
     for (const e of DATOS.expansiones) e.misiones.forEach((m, i) => {
       const p = DATOS.lugares[m.lugar] || [540, 300];
-      misiones.push({ m, e, i, x: +(p[0] * PX).toFixed(1), y: +(p[1] * PX).toFixed(1), l: logros[m.id] || {} });
+      const bloq = bloqueo(m.id, logros);
+      misiones.push({ m, e, i, x: +(p[0] * PX).toFixed(1), y: +(p[1] * PX).toFixed(1), l: logros[m.id] || {}, bloq, abierta: !!m.jugable && !bloq });
     });
     const guardado = leerFiltro();
     const filtro = {
@@ -154,14 +167,13 @@ window.MapaLOTR = (function () {
       }
     }
     function nodo(n, transform) {
-      const est = estrellas(n.l), facil = n.l['facil-si'] || n.l['facil-no'];
-      const g = svgEl('g', { class: 'mp-nodo' + (n.m.jugable ? ' jugable' : ' bloqueada') + (cumplida(n.l) ? ' cumplida' : '') + (elegida === n ? ' sel' : ''), transform, tabindex: 0, role: 'button', 'aria-label': `${n.m.nombre}, dificultad ${n.m.dif}` }, gNodos);
+      const est = estrellas(n.l);
+      const g = svgEl('g', { class: 'mp-nodo' + (n.abierta ? ' jugable' : ' bloqueada') + (n.bloq ? ' por-ganar' : '') + (cumplida(n.l) ? ' cumplida' : '') + (elegida === n ? ' sel' : ''), transform, tabindex: 0, role: 'button', 'aria-label': `${n.m.nombre}, dificultad ${n.m.dif}` }, gNodos);
       svgEl('circle', { r: 19, class: 'mp-halo', fill: n.e.color }, g);
       svgEl('circle', { r: 13, class: 'mp-disco', stroke: n.e.color }, g);
       svgEl('text', { y: 5, 'text-anchor': 'middle', class: 'mp-dif' }, g).textContent = n.m.dif;
-      if (n.m.jugable) {
+      if (n.abierta) {
         for (let i = 0; i < 3; i++) svgEl('path', { d: estrellaPath(-14 + i * 14, -21, 6.5), class: 'mp-estrella' + (i < est ? ' on' : '') }, g);
-        if (facil) { svgEl('circle', { cx: 13, cy: 11, r: 6.5, class: 'mp-facil' }, g); svgEl('text', { x: 13, y: 14, 'text-anchor': 'middle', class: 'mp-facil-t' }, g).textContent = 'F'; }
       } else svgEl('path', { d: 'M-4,-1 v-3 a4,4 0 0 1 8,0 v3 M-6,-1 h12 v8 h-12 z', class: 'mp-candado', transform: 'translate(11,-14) scale(.8)' }, g);
       svgEl('text', { y: 30, 'text-anchor': 'middle', class: 'mp-nombre' }, g).textContent = n.m.nombre;
       const ir = () => { if (!arrastro) elegir(n); };
@@ -169,7 +181,7 @@ window.MapaLOTR = (function () {
       g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegir(n); } });
     }
     function grupo(gr, transform) {
-      const algunaJugable = gr.ns.some((n) => n.m.jugable);
+      const algunaJugable = gr.ns.some((n) => n.abierta);
       const g = svgEl('g', { class: 'mp-grupo' + (algunaJugable ? ' jugable' : ''), transform, tabindex: 0, role: 'button', 'aria-label': `${gr.ns.length} misiones` }, gNodos);
       const colores = [...new Set(gr.ns.map((n) => n.e.color))];
       // anillo con los colores de las expansiones del grupo
@@ -234,7 +246,7 @@ window.MapaLOTR = (function () {
     }
     function leyenda() {
       const l = el('div', 'mp-leyenda');
-      l.innerHTML = '<div><b class="st">★</b> Normal sin efecto sombra</div><div><b class="st">★★</b> Normal con efecto sombra</div><div><b class="st">★★★</b> Dos jugadores con efecto sombra</div><div><b class="fa">F</b> Ganada en Fácil</div><div><b class="gr">3</b> Varias misiones juntas: tócalas</div><div><b class="cd">🔒</b> Aún no está en el juego</div>';
+      l.innerHTML = '<div><b class="st">★</b> Normal sin efecto sombra</div><div><b class="st">★★</b> Normal con efecto sombra</div><div><b class="st">★★★</b> Dos jugadores con efecto sombra</div><div><b class="gr">3</b> Varias misiones juntas: tócalas</div><div><b class="cd">🔒</b> Aún no está en el juego</div>';
       return l;
     }
     function volverFiltros() { const b = el('button', 'mp-b mp-volver', '‹ Filtros'); b.onclick = () => { elegida = null; dibujar(); pintarFiltros(); }; return b; }
@@ -244,10 +256,10 @@ window.MapaLOTR = (function () {
       panel.appendChild(el('h3', '', `${ns.length} misiones aquí`));
       const lista = el('div', 'mp-lista');
       for (const n of ns.slice().sort((a, b) => DATOS.expansiones.indexOf(a.e) - DATOS.expansiones.indexOf(b.e) || a.i - b.i)) {
-        const b = el('button', 'mp-exp mp-mision' + (n.m.jugable ? '' : ' bloq'));
+        const b = el('button', 'mp-exp mp-mision' + (n.abierta ? '' : ' bloq'));
         b.style.setProperty('--c', n.e.color);
         const est = estrellas(n.l);
-        b.innerHTML = `<span class="mp-difbola">${n.m.dif}</span><span class="mp-exp-n">${esc(n.m.nombre)}</span><span class="mp-exp-d">${esc(n.e.nombre)}${n.m.jugable ? '' : ' · 🔒'}</span><span class="mp-exp-r">${n.m.jugable ? '★'.repeat(est) + '☆'.repeat(3 - est) : ''}</span>`;
+        b.innerHTML = `<span class="mp-difbola">${n.m.dif}</span><span class="mp-exp-n">${esc(n.m.nombre)}</span><span class="mp-exp-d">${esc(n.e.nombre)}${n.abierta ? '' : ' · 🔒'}</span><span class="mp-exp-r">${n.abierta ? '★'.repeat(est) + '☆'.repeat(3 - est) : ''}</span>`;
         b.onclick = () => elegir(n, ns);
         lista.appendChild(b);
       }
@@ -265,15 +277,13 @@ window.MapaLOTR = (function () {
       panel.appendChild(el('h3', '', n.m.nombre));
       const s = el('p', 'mp-sub'); s.innerHTML = `<i style="background:${n.e.color}"></i>${esc(n.e.nombre)}`; panel.appendChild(s);
       const d = el('div', 'mp-difgrande'); d.innerHTML = `Dificultad <b>${n.m.dif}</b><span>/10</span>`; panel.appendChild(d);
-      if (n.m.jugable) {
+      if (n.abierta) {
         panel.appendChild(filaLogro('★★★ Dos jugadores con efecto sombra', n.l['normal-si-2j'], 'próximamente'));
         panel.appendChild(filaLogro('★★ Normal con efecto sombra', n.l['normal-si']));
         panel.appendChild(filaLogro('★ Normal sin efecto sombra', n.l['normal-no']));
-        panel.appendChild(filaLogro('Fácil con efecto sombra', n.l['facil-si']));
-        panel.appendChild(filaLogro('Fácil sin efecto sombra', n.l['facil-no']));
         if (n.l['?']) panel.appendChild(filaLogro('Ganada (modo sin registrar)', n.l['?']));
         if (op.alJugar) { const j = el('button', 'mp-b mp-jugar', 'Elegir esta misión ▶'); j.onclick = () => { const id = n.m.id; cerrar(true); op.alJugar(id); }; panel.appendChild(j); }
-      } else panel.appendChild(el('p', 'mp-nota', '🔒 Esta misión todavía no está en el juego.'));
+      } else panel.appendChild(el('p', 'mp-nota', n.bloq ? '🔒 ' + n.bloq : '🔒 Esta misión todavía no está en el juego.'));
     }
 
     // ---------------- abrir y cerrar
@@ -296,5 +306,5 @@ window.MapaLOTR = (function () {
     return raiz;
   }
   function cerrar(eligio) { const r = document.getElementById('mapa'); if (r) { r.remove(); if (r._quitar) r._quitar(eligio); } }
-  return { abrir, cerrar: () => cerrar(false) };
+  return { bloqueo,  abrir, cerrar: () => cerrar(false) };
 })();
